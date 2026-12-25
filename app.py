@@ -7,14 +7,15 @@ from ui.components import chart
 
 st.set_page_config(page_title="LipBloom · Video analysis", page_icon="◉", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
-st.markdown('<div class="eyebrow">Computer vision · video analytics</div><div class="hero"><h1>◉ LipBloom</h1><p class="subtle">Quantitative lip movement analysis from real video frames.</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero"><div class="hero-row"><div class="brand-mark">LB</div><div><div class="eyebrow">Computer vision · movement lab</div><h1>LipBloom</h1><p>Thoughtful tools for measuring lip motion, frame by frame.</p></div><div class="hero-meta">LOCAL ANALYSIS&nbsp; · &nbsp;CPU READY</div></div></div>', unsafe_allow_html=True)
 with st.sidebar:
     st.markdown("### Analysis settings")
     sample_every = st.select_slider("Analyze every Nth frame", options=[1,2,3,5], value=1, help="Output playback duration is preserved; larger values process faster.")
     max_width = st.select_slider("Processing width", options=[480,640,960,1280], value=960)
     st.caption("YuNet deep-learning face detection and LBF landmarks run locally on CPU; largest face is primary.")
 
-upload = st.file_uploader("Upload a video to begin", type=["mp4","mov","avi","mkv","m4v"])
+st.markdown('<div class="section-kicker">01 / video source</div>', unsafe_allow_html=True)
+upload = st.file_uploader("Choose a face-visible video", type=["mp4","mov","avi","mkv","m4v"])
 if upload:
     st.video(upload)
     if st.button("Start analysis", type="primary", use_container_width=True):
