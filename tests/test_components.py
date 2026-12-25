@@ -6,6 +6,7 @@ from src.lip_extractor import extract_mouth
 from src.temporal_analyzer import add_temporal_features
 from src.video_annotator import write_video
 from src.pipeline import process_video
+from src.face_detector import FaceLandmarkDetector
 
 class Point:
     def __init__(self, x, y): self.x, self.y = x, y
@@ -58,3 +59,15 @@ def test_pipeline_processes_video_with_no_face(tmp_path):
     assert result["metadata"]["processed_frames"] == 2
     assert result["summary"]["detection_rate"] == 0
     assert output.is_file() and output.stat().st_size > 0
+
+def test_lbf_fit_accepts_numpy_face_rectangles():
+    class FakeCascade:
+        def detectMultiScale(self, *args, **kwargs):
+            return np.asarray([[15, 15, 80, 80]], dtype=np.int32)
+    detector = FaceLandmarkDetector()
+    detector.cascade = FakeCascade()
+    try:
+        points = detector.detect(np.zeros((120,120,3), dtype=np.uint8))
+        assert points is not None and len(points) == 68
+    finally:
+        detector.close()

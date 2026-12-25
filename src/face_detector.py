@@ -1,6 +1,7 @@
 """CPU frontal-face detection and 68-point landmark localization with OpenCV LBF."""
 from dataclasses import dataclass
 from pathlib import Path
+import numpy as np
 import cv2
 
 @dataclass(frozen=True)
@@ -28,7 +29,9 @@ class FaceLandmarkDetector:
                                                minSize=(60, 60), flags=cv2.CASCADE_SCALE_IMAGE)
         if len(faces) == 0: return None
         primary = max(faces, key=lambda box: int(box[2]) * int(box[3]))
-        ok, shapes = self.facemark.fit(gray, [primary])
+        # FacemarkLBF's Python binding requires an int32 NumPy rectangle array.
+        face_rect = np.asarray([primary], dtype=np.int32).reshape(-1, 4)
+        ok, shapes = self.facemark.fit(gray, face_rect)
         if not ok or not shapes: return None
         points = shapes[0].reshape(-1, 2)
         h, w = bgr.shape[:2]
