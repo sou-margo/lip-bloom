@@ -12,7 +12,7 @@ with st.sidebar:
     st.markdown("### Analysis settings")
     sample_every = st.select_slider("Analyze every Nth frame", options=[1,2,3,5], value=1, help="Output playback duration is preserved; larger values process faster.")
     max_width = st.select_slider("Processing width", options=[480,640,960,1280], value=960)
-    st.caption("OpenCV Haar + LBF runs locally on CPU; the largest face is primary. No speech recognition is performed.")
+    st.caption("YuNet deep-learning face detection and LBF landmarks run locally on CPU; largest face is primary.")
 
 upload = st.file_uploader("Upload a video to begin", type=["mp4","mov","avi","mkv","m4v"])
 if upload:
@@ -49,10 +49,15 @@ if result:
         st.markdown("### Latest detected mouth crop")
         valid_crops = [x for x in result["mouth_crops"] if x is not None]
         valid_masks = [x for x in result["segmented_crops"] if x is not None]
+        valid_upper = [x for x in result["upper_lip_crops"] if x is not None]
+        valid_lower = [x for x in result["lower_lip_crops"] if x is not None]
         if valid_crops:
             crop_col, mask_col = st.columns(2)
             crop_col.image(valid_crops[-1], channels="BGR", caption="Mouth ROI")
-            mask_col.image(valid_masks[-1], channels="BGR", caption="Polygon mask")
+            mask_col.image(valid_masks[-1], channels="BGR", caption="Outer mouth mask")
+            upper_col, lower_col = st.columns(2)
+            upper_col.image(valid_upper[-1], channels="BGR", caption="Upper lip region")
+            lower_col.image(valid_lower[-1], channels="BGR", caption="Lower lip region")
         else: st.info("No face was detected in sampled frames.")
     st.markdown("## Lip movement over time")
     c1,c2 = st.columns(2)

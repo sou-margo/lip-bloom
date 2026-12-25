@@ -28,10 +28,12 @@ def test_geometry_is_normalized():
 
 def test_roi_mask_and_crop():
     frame = np.full((1000,1000,3), 180, np.uint8)
-    crop, seg, bounds = extract_mouth(frame, fake_landmarks())
+    crop, seg, upper, lower, bounds = extract_mouth(frame, fake_landmarks())
     assert crop is not None and crop.shape[0] < 200 and crop.shape[1] < 400
-    assert seg.shape == crop.shape and bounds[2] > bounds[0]
+    assert seg.shape == crop.shape and upper.shape == crop.shape and lower.shape == crop.shape and bounds[2] > bounds[0]
     assert np.any(np.all(seg == 180, axis=2)) and np.any(np.all(seg == 0, axis=2))
+    assert np.count_nonzero(upper) > 0 and np.count_nonzero(lower) > 0
+    assert np.count_nonzero(upper) < np.count_nonzero(seg)
 
 def test_temporal_features_keep_missing_values():
     df = pd.DataFrame({"time_seconds":[0.,1.,2.],"mouth_opening_ratio":[.02,.2,np.nan],
@@ -61,11 +63,12 @@ def test_pipeline_processes_video_with_no_face(tmp_path):
     assert output.is_file() and output.stat().st_size > 0
 
 def test_lbf_fit_accepts_numpy_face_rectangles():
-    class FakeCascade:
-        def detectMultiScale(self, *args, **kwargs):
-            return np.asarray([[15, 15, 80, 80]], dtype=np.int32)
+    class FakeDetector:
+        def setInputSize(self, _size): pass
+        def detect(self, _frame):
+            return 1, np.asarray([[15, 15, 80, 80, 0,0,0,0,0,0,0,0,0,0,.9]], dtype=np.float32)
     detector = FaceLandmarkDetector()
-    detector.cascade = FakeCascade()
+    detector.face_detector = FakeDetector()
     try:
         points = detector.detect(np.zeros((120,120,3), dtype=np.uint8))
         assert points is not None and len(points) == 68

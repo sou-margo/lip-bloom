@@ -1,7 +1,7 @@
 """Mouth ROI, polygon segmentation mask and upper/lower contour overlays."""
 import cv2
 import numpy as np
-from .geometry import MOUTH_OUTER, UPPER_LIP, LOWER_LIP, points_xy
+from .geometry import MOUTH_OUTER, UPPER_LIP, LOWER_LIP, UPPER_LIP_REGION, LOWER_LIP_REGION, points_xy
 
 def extract_mouth(frame, landmarks, padding=.35):
     h, w = frame.shape[:2]
@@ -12,11 +12,18 @@ def extract_mouth(frame, landmarks, padding=.35):
     x1, y1 = min(w, int(x1+pad_x)+1), min(h, int(y1+pad_y)+1)
     if x1 <= x0 or y1 <= y0: return None, None, None
     crop = frame[y0:y1, x0:x1].copy()
+    def masked_region(indices):
+        mask = np.zeros(crop.shape[:2], dtype=np.uint8)
+        contour = np.rint(points_xy(landmarks, indices, w, h) - [x0, y0]).astype(np.int32)
+        cv2.fillPoly(mask, [contour], 255)
+        return cv2.bitwise_and(crop, crop, mask=mask)
     mask = np.zeros(crop.shape[:2], dtype=np.uint8)
     local = np.rint(outer - [x0, y0]).astype(np.int32)
     cv2.fillPoly(mask, [local], 255)
     segmented = cv2.bitwise_and(crop, crop, mask=mask)
-    return crop, segmented, (x0, y0, x1, y1)
+    upper = masked_region(UPPER_LIP_REGION)
+    lower = masked_region(LOWER_LIP_REGION)
+    return crop, segmented, upper, lower, (x0, y0, x1, y1)
 
 def draw_lip_overlay(frame, landmarks):
     h, w = frame.shape[:2]

@@ -13,7 +13,7 @@ def process_video(input_path, output_path, sample_every=1, max_width=960, progre
     info = inspect_video(input_path)
     cap = cv2.VideoCapture(str(input_path))
     detector = FaceLandmarkDetector()
-    rows, annotated, crops, segmented_crops = [], [], [], []
+    rows, annotated, crops, segmented_crops, upper_lips, lower_lips = [], [], [], [], [], []
     started = time.perf_counter(); frame_idx = 0; processed = 0
     try:
         while True:
@@ -26,11 +26,12 @@ def process_video(input_path, output_path, sample_every=1, max_width=960, progre
                 row = {"frame": frame_idx, "time_seconds": timestamp, "detected": landmarks is not None}
                 if landmarks is not None:
                     row.update(mouth_geometry(landmarks, frame.shape[1], frame.shape[0]))
-                    crop, segmented, _ = extract_mouth(frame, landmarks)
+                    crop, segmented, upper_lip, lower_lip, _ = extract_mouth(frame, landmarks)
                     crops.append(crop); segmented_crops.append(segmented)
+                    upper_lips.append(upper_lip); lower_lips.append(lower_lip)
                 else:
                     row.update({k: float("nan") for k in ["mouth_width_px", "mouth_height_px", "mouth_opening_ratio", "mouth_width_face_ratio", "mouth_height_face_ratio", "mouth_center_x_norm", "mouth_center_y_norm", "upper_lip_y_norm", "lower_lip_y_norm", "face_width_px"]})
-                    crops.append(None); segmented_crops.append(None)
+                    crops.append(None); segmented_crops.append(None); upper_lips.append(None); lower_lips.append(None)
                 rows.append(row)
                 annotated.append(annotate_frame(frame, landmarks, frame_idx, timestamp))
                 processed += 1
@@ -50,4 +51,5 @@ def process_video(input_path, output_path, sample_every=1, max_width=960, progre
                 "processed_fps": len(rows) / elapsed if elapsed else None}
     return {"features": df, "summary": summarize(df), "metadata": metadata,
             "annotated_path": str(output_path), "mouth_crops": crops, "segmented_crops": segmented_crops,
+            "upper_lip_crops": upper_lips, "lower_lip_crops": lower_lips,
             "sampled_frames": annotated}

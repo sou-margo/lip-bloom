@@ -8,6 +8,8 @@ import numpy as np
 MOUTH_OUTER = list(range(48, 60))
 UPPER_LIP = list(range(48, 55))
 LOWER_LIP = [48, 59, 58, 57, 56, 55, 54]
+UPPER_LIP_REGION = [48, 49, 50, 51, 52, 53, 54, 64, 63, 62, 61, 60]
+LOWER_LIP_REGION = [60, 67, 66, 65, 64, 54, 55, 56, 57, 58, 59, 48]
 MOUTH_HEIGHT_PAIRS = [(62, 66), (61, 67), (63, 65)]
 MOUTH_WIDTH_PAIR = (48, 54)
 
